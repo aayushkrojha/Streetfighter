@@ -351,7 +351,10 @@ function drawFigure(g, f, pose, t, px, py, dir, zoom, white) {
 
 /* ------------------------------------------------------------------ optional image assets */
 const ASSETS = {stages:{}, missing:[]};
+// Bump ASSET_V whenever art changes so browsers fetch the new images instead of cached ones.
+const ASSET_V = '202612050007';
 function loadImg(src) {
+ src += (src.includes('?') ? '&' : '?') + 'v=' + ASSET_V;
  return new Promise(res => {
   const i = new Image(); let done = false;
   const fin = v => { if (!done) { done = true; res(v); } };
@@ -418,7 +421,7 @@ async function loadFighterArt(f) {
  else ASSETS.missing.push(f.id + '/idle.png');
 }
 async function loadAssets(progress) {
- try { const r = await fetch('assets/manifest.json', {cache:'no-cache'}); if (r.ok) MANIFEST = await r.json(); } catch (e) {}
+ try { const r = await fetch('assets/manifest.json?v=' + ASSET_V, {cache:'no-cache'}); if (r.ok) MANIFEST = await r.json(); } catch (e) {}
  const jobs = [];
  for (const f of FIGHTERS) {
   jobs.push(loadFighterArt(f).then(progress));
