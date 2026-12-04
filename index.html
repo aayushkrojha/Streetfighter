@@ -21,13 +21,16 @@ html,body{margin:0;height:100%;background:#0d0e14;overflow:hidden;touch-action:n
 #sys{position:absolute;top:8px;right:10px;display:flex;gap:8px}
 #sys button{font-family:inherit;font-size:9px;background:#2a2d3d;color:#b8bfd8;border:2px solid #0c0d12;border-radius:6px;padding:7px 8px}
 #dpad{position:absolute;left:6%;top:50%;transform:translateY(-38%);display:grid;grid-template-columns:repeat(3,var(--c));grid-template-rows:repeat(3,var(--c))}
-.dk{background:#3a3d52;border:3px solid #0c0d12;display:flex;align-items:center;justify-content:center;color:#b8bfd8;font-size:calc(var(--c)*0.34)}
+.dk{background:#3a3d52;border:3px solid #0c0d12;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#b8bfd8;font-size:calc(var(--c)*0.34)}
+.kl{display:block;font-size:clamp(6px,1.9vw,8px);margin-top:4px;color:#c8cee6;text-shadow:none;letter-spacing:0}
+#tips{position:absolute;top:clamp(48px,13vw,64px);left:0;right:0;text-align:center;font-size:clamp(6px,2.1vw,9px);line-height:2;color:#9aa3c0;pointer-events:none}
+#tips b{color:#ffd34a;font-weight:400}
 .dk.on,.ab.on{filter:brightness(1.45);transform:scale(.95)}
 .dk[data-k=u]{grid-area:1/2;border-radius:10px 10px 0 0}.dk[data-k=d]{grid-area:3/2;border-radius:0 0 10px 10px}
 .dk[data-k=l]{grid-area:2/1;border-radius:10px 0 0 10px}.dk[data-k=r]{grid-area:2/3;border-radius:0 10px 10px 0}
 #dmid{grid-area:2/2;background:#3a3d52}
 .lbl{position:absolute;font-size:8px;color:#7f8aa8;white-space:nowrap;pointer-events:none}
-.ab{position:absolute;width:calc(var(--c)*1.35);height:calc(var(--c)*1.35);border-radius:50%;border:4px solid #0c0d12;display:flex;align-items:center;justify-content:center;font-size:calc(var(--c)*0.42);color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.4)}
+.ab{position:absolute;width:calc(var(--c)*1.35);height:calc(var(--c)*1.35);border-radius:50%;border:4px solid #0c0d12;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--c)*0.42);color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.4)}
 #bp{right:calc(6% + var(--c)*1.5);top:58%;background:#d23b3b;box-shadow:inset -6px -6px 0 #9a2424,inset 6px 6px 0 #ff7a6a}
 #bk{right:6%;top:36%;background:#2f6fd9;box-shadow:inset -6px -6px 0 #1f4a9a,inset 6px 6px 0 #7ab0ff}
 @media (orientation:landscape){
@@ -38,7 +41,7 @@ html,body{margin:0;height:100%;background:#0d0e14;overflow:hidden;touch-action:n
  #pad>*{pointer-events:auto}#logo{display:none}
  .dk,.ab{opacity:.5}#dpad{top:auto;bottom:16px;transform:none;left:16px}
  #bp{top:auto;bottom:20px}#bk{top:auto;bottom:calc(20px + var(--c)*0.9)}
- .lbl{display:none}
+ .lbl,#tips,.kl{display:none}
  body.nt #dpad,body.nt .ab{display:none}
 }
 </style>
@@ -48,13 +51,14 @@ html,body{margin:0;height:100%;background:#0d0e14;overflow:hidden;touch-action:n
  <div id="screen"><canvas id="cv" width="768" height="512"></canvas></div>
  <div id="pad">
   <div id="logo">MAC KOMBAT<small>MAC-DIVISION</small></div>
+  <div id="tips"><b>BLOCK</b> = hold away from opponent<br><b>&#9660;+P</b> low punch &nbsp; <b>&#9660;+K</b> sweep<br><b>&#9650; then K</b> flying kick &nbsp; full <b>DAVIDOFF</b> = 2x hit</div>
   <div id="sys"><button id="bMute">SOUND</button><button id="bPause">II</button></div>
   <div id="dpad">
-   <div class="dk" data-k="u">&#9650;</div><div class="dk" data-k="l">&#9664;</div><div id="dmid"></div>
-   <div class="dk" data-k="r">&#9654;</div><div class="dk" data-k="d">&#9660;</div>
+   <div class="dk" data-k="u">&#9650;<span class="kl">JUMP</span></div><div class="dk" data-k="l">&#9664;<span class="kl">BACK</span></div><div id="dmid"></div>
+   <div class="dk" data-k="r">&#9654;<span class="kl">FWD</span></div><div class="dk" data-k="d">&#9660;<span class="kl">DUCK</span></div>
   </div>
-  <div class="ab" id="bp" data-k="p">P</div>
-  <div class="ab" id="bk" data-k="k">K</div>
+  <div class="ab" id="bp" data-k="p">P<span class="kl">PUNCH</span></div>
+  <div class="ab" id="bk" data-k="k">K<span class="kl">KICK</span></div>
  </div>
 </div>
 <script>
@@ -1123,19 +1127,58 @@ function renderLoading() {
  R(92, 130, 200, 12, '#33364a'); R(94, 132, 196 * loadProg / loadTotal, 8, '#ffd34a');
  TXT('LOADING... BREWING CHAI', W / 2, 162, 6, '#b8bfd8', 'center');
 }
+function keyChip(kind, x, y) {
+ // draws a small control icon at (x, y) centre; returns its width
+ if (kind === 'P' || kind === 'K') {
+  ctx.fillStyle = '#0c0d12'; ctx.beginPath(); ctx.arc(x, y, 5.4, 0, 7); ctx.fill();
+  ctx.fillStyle = kind === 'P' ? '#d23b3b' : '#2f6fd9'; ctx.beginPath(); ctx.arc(x, y, 4.4, 0, 7); ctx.fill();
+  TXT(kind, x, y + 2.2, 5, '#ffffff', 'center');
+  return 11;
+ }
+ R(x - 5.5, y - 5.5, 11, 11, '#0c0d12'); R(x - 4.5, y - 4.5, 9, 9, '#3a3d52');
+ ctx.fillStyle = '#e8ecff'; ctx.beginPath();
+ const d = {u:[[0, -3], [-3, 2], [3, 2]], d:[[0, 3], [-3, -2], [3, -2]], l:[[-3, 0], [2, -3], [2, 3]], r:[[3, 0], [-2, -3], [-2, 3]]}[kind];
+ ctx.moveTo(x + d[0][0], y + d[0][1]); ctx.lineTo(x + d[1][0], y + d[1][1]); ctx.lineTo(x + d[2][0], y + d[2][1]); ctx.fill();
+ return 11;
+}
+const CONTROLS = [
+ [['l', 'r'], 'MOVE FORWARD / BACK'],
+ [['u'], 'JUMP'],
+ [['d'], 'DUCK'],
+ [['P'], 'PUNCH'],
+ [['K'], 'KICK'],
+ [['back'], 'BLOCK (HOLD AWAY)'],
+ [['d', '+', 'P'], 'LOW PUNCH'],
+ [['d', '+', 'K'], 'SWEEP - KNOCKDOWN'],
+ [['u', '>', 'K'], 'FLYING KICK']
+];
 function renderTitle() {
  const t = game.t;
  drawStage(STAGES[stageChoices()[0]], t);
- ctx.fillStyle = 'rgba(8,6,20,.62)'; ctx.fillRect(0, 0, W, H);
- drawFighterSprite(FIGHTERS[0], 'idle', t, 70, 236, 1);
- drawFighterSprite(FIGHTERS[1], 'idle', t, 318, 236, -1);
- TXT('MAC-DIVISION PRESENTS', W / 2, 52, 6, '#b8bfd8', 'center', '#000');
- const bounce = Math.sin(t * .05) * 2;
- TXT('MAC', W / 2, 98 + bounce, 30, '#ffd34a', 'center', '#8a1e1e');
- TXT('KOMBAT', W / 2, 136 + bounce, 30, '#ff5a3a', 'center', '#3a0a0a');
- if ((t >> 5) % 2 === 0) TXT('TAP TO START', W / 2, 180, 9, '#ffffff', 'center', '#000');
- TXT(FIGHTERS.length + ' FIGHTERS  -  ' + stageChoices().length + ' STAGES  -  NO MERCY', W / 2, 206, 5, '#9adfff', 'center', '#000');
- TXT('INSERT COIN', W / 2, 246, 5, '#7f8aa8', 'center');
+ ctx.fillStyle = 'rgba(8,6,20,.66)'; ctx.fillRect(0, 0, W, H);
+ drawFighterSprite(FIGHTERS[0], 'idle', t, 56, 240, 1);
+ drawFighterSprite(FIGHTERS[1], 'idle', t, 330, 240, -1);
+ TXT('MAC-DIVISION PRESENTS', W / 2, 16, 5, '#b8bfd8', 'center', '#000');
+ const bounce = Math.sin(t * .05) * 1.5;
+ TXT('MAC KOMBAT', W / 2, 42 + bounce, 22, '#ffd34a', 'center', '#8a1e1e');
+ if ((t >> 5) % 2 === 0) TXT('TAP TO START', W / 2, 62, 8, '#ffffff', 'center', '#000');
+ // controls panel
+ const px = 104, py = 72, pw = 176, ph = 154;
+ R(px - 1, py - 1, pw + 2, ph + 2, '#c9921a'); R(px, py, pw, ph, 'rgba(10,12,40,.92)');
+ TXT('CONTROLS', W / 2, py + 11, 7, '#ffd34a', 'center', '#5a2a00');
+ CONTROLS.forEach(([keys, label], i) => {
+  const y = py + 24 + i * 13.5;
+  let x = px + 12;
+  for (const k of keys) {
+   if (k === '+' || k === '>') { TXT(k === '+' ? '+' : '>', x + 1, y + 2.5, 5, '#b8bfd8', 'center'); x += 7; }
+   else if (k === 'back') { TXT('HOLD', x + 9, y + 2.5, 4, '#9adfff', 'center'); x += 20; }
+   else { keyChip(k, x + 5.5, y); x += 13; }
+  }
+  TXT(label, px + 58, y + 2.5, 5, '#ffffff', 'left');
+ });
+ TXT('KEYS: ARROWS/WASD  J=PUNCH  K=KICK  ESC=PAUSE', W / 2, py + ph - 4, 3.5, '#9aa3c0', 'center');
+ TXT('FULL DAVIDOFF BAR = NEXT HIT DOES 2X DAMAGE', W / 2, 242, 4, '#5ff4ff', 'center', '#000');
+ TXT(FIGHTERS.length + ' FIGHTERS  -  ' + stageChoices().length + ' STAGES  -  NO MERCY', W / 2, 252, 4, '#9adfff', 'center', '#000');
 }
 function renderSelect() {
  const s = game.sel, t = game.t;
