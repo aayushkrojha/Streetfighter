@@ -21,8 +21,8 @@ Each match is one round against the CPU, with a 45-second timer.
 - **Duck + Punch** is a low punch. **Duck + Kick** is a sweep that knocks the opponent down.
 - **Jump + Punch/Kick** is an air attack.
 - **Block** by walking away from an attack. You still take a small amount of damage.
-- **Hive Score** is your health.
-- **Davidoff** is your power meter. It fills as you land hits (and a little when you get hit). When it's full, your next hit does **double damage**: "DAVIDOFF BREAK!"
+- **Hive Score** is your health: 5 levels (5 = full, 0 = out). Every clean hit costs half a level, so 10 hits is a KO. Blocked hits cost nothing.
+- **Davidoff** is a momentum gauge with 6 segments. Every clean hit moves one segment from the fighter who got hit to the hitter.
 
 ## Turn on GitHub Pages (one time)
 

@@ -51,7 +51,7 @@ html,body{margin:0;height:100%;background:#0d0e14;overflow:hidden;touch-action:n
  <div id="screen"><canvas id="cv" width="768" height="512"></canvas></div>
  <div id="pad">
   <div id="logo">MAC KOMBAT<small>MAC-DIVISION</small></div>
-  <div id="tips"><b>BLOCK</b> = hold away from opponent<br><b>&#9660;+P</b> low punch &nbsp; <b>&#9660;+K</b> sweep<br><b>&#9650; then K</b> flying kick &nbsp; full <b>DAVIDOFF</b> = 2x hit</div>
+  <div id="tips"><b>BLOCK</b> = hold away from opponent<br><b>&#9660;+P</b> low punch &nbsp; <b>&#9660;+K</b> sweep<br><b>&#9650; then K</b> flying kick<br>each hit: <b>-0.5 HIVE</b> to them, <b>+1 DAVIDOFF</b> to you</div>
   <div id="sys"><button id="bMute">SOUND</button><button id="bPause">II</button></div>
   <div id="dpad">
    <div class="dk" data-k="u">&#9650;<span class="kl">JUMP</span></div><div class="dk" data-k="l">&#9664;<span class="kl">BACK</span></div><div id="dmid"></div>
@@ -800,6 +800,8 @@ function drawFX() {
 }
 
 /* ------------------------------------------------------------------ fighters */
+const HIVE_LEVELS = 5, HIT_COST = 100 / HIVE_LEVELS / 2; // each clean hit = -0.5 level
+const DAVIDOFF_SEGMENTS = 6, DAVIDOFF_STEP = 100 / DAVIDOFF_SEGMENTS;
 const MOVES = {
  punch:   {s:4, a:4, r:9,  dmg:6, stun:14, push:2.2, box:[20, -80, 30, 14]},
  lowpunch:{s:4, a:4, r:10, dmg:5, stun:14, push:2,   box:[18, -56, 28, 14], low:true},
@@ -906,28 +908,25 @@ function checkHit(a, b) {
  const iy = (Math.max(hb[1], hu[1]) + Math.min(hb[1] + hb[3], hu[1] + hu[3])) / 2;
  const holdingBack = b.dir > 0 ? b.inp.l : b.inp.r;
  const canBlock = b.ground && holdingBack && ['idle', 'walk', 'duck', 'block'].includes(b.state) && (!m.low || b.state === 'duck' || m.name === 'lowpunch');
- const brk = a.ready && !canBlock;
- let dmg = m.dmg * a.d.dmg * b.d.armor * (brk ? 2 : 1);
+ // Rules (team spec): Hive Score has 5 levels (5 = full, 0 = KO); every clean hit costs 0.5 level.
+ // Davidoff: every clean hit moves one of 6 segments from the one who got hit to the hitter.
  if (canBlock) {
-  dmg *= .1; b.state = 'block'; b.st = 0; b.stun = 10; b.vx = a.dir * 1.8;
+  b.state = 'block'; b.st = 0; b.stun = 10; b.vx = a.dir * 1.8;
   spark(ix, iy, true); SFX.block(); a.score += 10; comic(ix, iy - 16, 'BLOCK!', '#ffd34a', 9);
- } else {
-  game.hitCount++;
-  b.flash = 3; a.score += brk ? 500 : 100; a.hits++;
-  a.pw = brk ? 0 : Math.min(100, a.pw + 10); b.pw = Math.min(100, b.pw + 4);
-  if (brk) { a.ready = false; comic(ix, iy - 22, 'DAVIDOFF BREAK!', '#5ff4ff', 9); SFX.brk(); game.shake = 10; game.hitstop = 7; spark(ix, iy, false, true); game.cheer = 60; }
-  else { (m.name === 'kick' || m.name === 'sweep' || m.name === 'air' ? SFX.kick : SFX.punch)(); game.hitstop = 3; game.shake = Math.max(game.shake, m.name === 'punch' || m.name === 'lowpunch' ? 2 : 4); spark(ix, iy); }
-  if (Math.random() < .55 || brk) comic(ix + a.dir * 8, iy - 12, pick(WORDS));
-  if (m.name === 'kick' || m.name === 'sweep' || game.hitCount % 3 === 0) coffee(ix, iy, a.dir);
-  if (!a.ready && a.pw >= 100) { a.ready = true; SFX.ready(); comic(a.x, a.y - a.d.H - 14, 'DAVIDOFF READY', '#5ff4ff', 6); }
-  if (!b.ready && b.pw >= 100) { b.ready = true; }
-  if (navigator.vibrate && (!a.cpu || !b.cpu)) try { navigator.vibrate(brk ? 60 : 20); } catch (e) {}
+  return;
  }
- b.hp = Math.max(0, b.hp - dmg);
- if (canBlock) { if (b.hp <= 0) b.hp = 1; return; }
+ game.hitCount++;
+ b.flash = 3; a.score += 100; a.hits++;
+ a.pw = Math.min(100, a.pw + DAVIDOFF_STEP); b.pw = Math.max(0, b.pw - DAVIDOFF_STEP);
+ (m.name === 'kick' || m.name === 'sweep' || m.name === 'air' ? SFX.kick : SFX.punch)();
+ game.hitstop = 3; game.shake = Math.max(game.shake, m.name === 'punch' || m.name === 'lowpunch' ? 2 : 4); spark(ix, iy);
+ if (Math.random() < .55) comic(ix + a.dir * 8, iy - 12, pick(WORDS));
+ if (m.name === 'kick' || m.name === 'sweep' || game.hitCount % 3 === 0) coffee(ix, iy, a.dir);
+ if (navigator.vibrate && (!a.cpu || !b.cpu)) try { navigator.vibrate(20); } catch (e) {}
+ b.hp = Math.max(0, b.hp - HIT_COST);
  b.atk = null;
  if (b.hp <= 0) { knock(b, a.dir, 1.4); game.onKO(a, b); return; }
- if (m.kd || brk || !b.ground) knock(b, a.dir, 1);
+ if (m.kd || !b.ground) knock(b, a.dir, 1);
  else { b.state = 'hit'; b.st = 0; b.stun = m.stun; b.vx = a.dir * m.push; }
  if (a.cpu) { a.ai.combo++; if (a.ai.combo >= 2) { a.ai.pause = 40; a.ai.combo = 0; } else a.ai.pause = 36; }
 }
@@ -1177,7 +1176,7 @@ function renderTitle() {
   TXT(label, px + 58, y + 2.5, 5, '#ffffff', 'left');
  });
  TXT('KEYS: ARROWS/WASD  J=PUNCH  K=KICK  ESC=PAUSE', W / 2, py + ph - 4, 3.5, '#9aa3c0', 'center');
- TXT('FULL DAVIDOFF BAR = NEXT HIT DOES 2X DAMAGE', W / 2, 242, 4, '#5ff4ff', 'center', '#000');
+ TXT('EACH HIT: -0.5 HIVE SCORE (5 = FULL, 0 = OUT)  +1 DAVIDOFF TO YOU, -1 TO THEM', W / 2, 242, 3.6, '#5ff4ff', 'center', '#000');
  TXT(FIGHTERS.length + ' FIGHTERS  -  ' + stageChoices().length + ' STAGES  -  NO MERCY', W / 2, 252, 4, '#9adfff', 'center', '#000');
 }
 function renderSelect() {
@@ -1307,12 +1306,18 @@ function drawHUDArt() {
  drawPortrait(p1.d, plx, ply, plw, 1); drawPortrait(p2.d, prx, pry, prw, -1);
  // health bars (under the frame); each drains toward the centre
  const bar = (x0, y0, x1, y1, hp, dhp, fromRight) => {
-  const [x, y, w, h] = hr(x0, y0, x1, y1);
+  // 5 Hive Score blocks; a hit drains half a block (red flash shows the lost half briefly)
+  const [x, y, w, h] = hr(x0, y0, x1, y1), n = HIVE_LEVELS, gap = 1.4, bw = (w - gap * (n - 1)) / n;
+  const lv = hp / (100 / n), trail = dhp / (100 / n), low = lv <= 1 && (t >> 3) % 2;
   R(x, y, w, h, '#0c0e2a');
-  const dw = w * dhp / 100, hw = w * hp / 100, low = hp <= 30 && (t >> 3) % 2;
-  R(fromRight ? x + w - dw : x, y, dw, h, '#e0302a');
-  const gx = fromRight ? x + w - hw : x;
-  R(gx, y, hw, h, low ? '#ffd34a' : '#45d41c'); R(gx, y, hw, h * .3, low ? '#fff2a0' : '#a8ff70'); R(gx, y + h * .75, hw, h * .25, low ? '#c09a10' : '#2c8e10');
+  for (let i = 0; i < n; i++) {
+   const k = fromRight ? n - 1 - i : i, bx = x + i * (bw + gap);
+   R(bx, y, bw, h, '#1c1f45');
+   const tr = clamp(trail - k, 0, 1), f = clamp(lv - k, 0, 1);
+   if (tr > f) R(fromRight ? bx + bw * (1 - tr) : bx, y, bw * tr, h, '#e0302a');
+   if (f > 0) { const fx = fromRight ? bx + bw * (1 - f) : bx, fw = bw * f;
+    R(fx, y, fw, h, low ? '#ffd34a' : '#45d41c'); R(fx, y, fw, h * .3, low ? '#fff2a0' : '#a8ff70'); R(fx, y + h * .75, fw, h * .25, low ? '#c09a10' : '#2c8e10'); }
+  }
  };
  bar(138, 69, 578, 90, p1.hp, p1.dhp, false); bar(764, 69, 1206, 90, p2.hp, p2.dhp, true);
  // Davidoff meters (under the frame): 6 slanted segments
