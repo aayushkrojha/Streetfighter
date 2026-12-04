@@ -1,4 +1,4 @@
-# MAC Kombat
+# MAC-Fighter
 
 A 1990s-style arcade fighting game starring the MAC-Division team. It's a single HTML page that runs in any browser, with no install and no build step.
 
