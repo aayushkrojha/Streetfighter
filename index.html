@@ -367,7 +367,7 @@ const OPTIONAL_POSES = ['idle2', 'walk2', 'fall', 'punch_windup', 'kick_chamber'
 const POSE_FALLBACK = {idle2:'idle', walk2:'walk', fall:'jump', punch_windup:'idle', kick_chamber:'idle', lowpunch:'duck', sweep:'duck',
  airkick:'jump', walk:'idle', jump:'idle', duck:'idle', punch:'idle', kick:'idle', hit:'idle', ko:'hit', win:'idle'};
 let MANIFEST = {};
-const SPRITE_HEIGHT_BOOST = 1.4; // image fighters are drawn ~half the screen tall, like the reference art
+const SPRITE_HEIGHT_BOOST = 1.5; // image fighters are drawn ~half the screen tall, like the reference art
 function imgCanvas(img) {
  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
  const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(img, 0, 0); return [c, g];
@@ -446,7 +446,7 @@ function frameKey(f, pose, F, tm) {
  const m = F.atk, st = F.st;
  switch (F.state) {
   case 'idle': return F.landT > 0 ? 'duck' : (t % 60 < 30 ? 'idle' : 'idle2');
-  case 'walk': { const c = t % 28; return c < 14 ? 'walk' : 'walk2'; }
+  case 'walk': { const c = t % 28; return c < 9 ? 'walk' : c < 14 ? 'idle' : c < 23 ? 'walk2' : 'idle'; }
   case 'jump': return F.vy < 0 ? 'jump' : 'fall';
   case 'air': return m && st >= m.s - 1 && st < m.s + m.a + 8 ? 'airkick' : (F.vy < 0 ? 'jump' : 'fall');
   case 'punch': return !m ? 'idle' : st < m.s ? 'punch_windup' : st < m.s + m.a + 5 ? 'punch' : st < m.s + m.a + m.r ? 'punch_windup' : 'idle';
