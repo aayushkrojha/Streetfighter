@@ -366,9 +366,9 @@ function loadImg(src) {
 /* Animation plan (see ANIMATIONS.md). Required poses are always looked for; optional ones only
    when listed in assets/manifest.json, e.g. {"fighters":{"prashant":["idle2","punch_windup"]}} */
 const REQUIRED_POSES = ['idle', 'walk', 'jump', 'duck', 'punch', 'kick', 'hit', 'ko', 'win'];
-const OPTIONAL_POSES = ['idle2', 'walk2', 'fall', 'punch_windup', 'kick_chamber', 'lowpunch', 'sweep', 'airkick'];
+const OPTIONAL_POSES = ['idle2', 'walk2', 'fall', 'punch_windup', 'kick_chamber', 'lowpunch', 'sweep', 'airkick', 'block', 'getup', 'ko_fall'];
 const POSE_FALLBACK = {idle2:'idle', walk2:'walk', fall:'jump', punch_windup:'idle', kick_chamber:'idle', lowpunch:'duck', sweep:'duck',
- airkick:'jump', walk:'idle', jump:'idle', duck:'idle', punch:'idle', kick:'idle', hit:'idle', ko:'hit', win:'idle'};
+ airkick:'jump', block:'idle', getup:'duck', ko_fall:'hit', walk:'idle', jump:'idle', duck:'idle', punch:'idle', kick:'idle', hit:'idle', ko:'hit', win:'idle'};
 let MANIFEST = {};
 const SPRITE_HEIGHT_BOOST = 1.5; // image fighters are drawn ~half the screen tall, like the reference art
 function imgCanvas(img) {
@@ -438,7 +438,7 @@ async function loadAssets(progress) {
 /* How a frame is faked when its image is missing (applied to whatever frame it falls back to). */
 const FAKE = {
  idle2:{sy:.985}, walk:{bob:1}, walk2:{bob:1, rot:-.035}, jump:{sx:.96, sy:1.04}, fall:{sx:.97, sy:1.03, rot:-.04},
- duck:{sx:1.08, sy:.74}, punch:{rot:.1, ox:6}, punch_windup:{rot:-.04, ox:-2}, kick:{rot:-.13, ox:-2}, kick_chamber:{rot:-.06},
+ duck:{sx:1.08, sy:.74}, block:{rot:-.06, ox:-3}, getup:{sx:1.04, sy:.85}, ko_fall:{rot:-.5, ox:-4}, punch:{rot:.1, ox:6}, punch_windup:{rot:-.04, ox:-2}, kick:{rot:-.13, ox:-2}, kick_chamber:{rot:-.06},
  lowpunch:{rot:.08, ox:4}, sweep:{rot:-.05, sx:1.04, sy:.95}, airkick:{rot:.22}, hit:{rot:-.18, ox:-7}, ko:{rot:-Math.PI / 2}, win:{hop:1}
 };
 const SQUASH = {sx:1.08, sy:.74}; // extra squash when a crouch move falls all the way back to the standing image
@@ -456,9 +456,11 @@ function frameKey(f, pose, F, tm) {
   case 'kick': return !m ? 'idle' : st < m.s ? 'kick_chamber' : st < m.s + m.a + 7 ? 'kick' : st < m.s + m.a + m.r ? 'kick_chamber' : 'idle';
   case 'lowpunch': return !m ? 'duck' : st >= m.s && st < m.s + m.a + 5 ? 'lowpunch' : 'duck';
   case 'sweep': return !m ? 'duck' : st >= m.s && st < m.s + m.a + 8 ? 'sweep' : 'duck';
-  case 'duck': case 'getup': return 'duck';
-  case 'hit': case 'kd': return 'hit';
-  case 'block': return 'idle';
+  case 'duck': return 'duck';
+  case 'getup': return 'getup';
+  case 'hit': return 'hit';
+  case 'kd': return F.vy < 0 ? 'hit' : 'ko_fall';
+  case 'block': return 'block';
   case 'down': case 'ko': return 'ko';
   case 'win': return 'win';
  }
