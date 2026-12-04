@@ -54,7 +54,7 @@ Stats come automatically from build and height: short fighters are quicker, big 
 
 ## Drop in generated art (optional)
 
-The game draws every fighter and stage itself. If you add images, it uses them instead. **See [ART-PROMPTS.md](ART-PROMPTS.md) for the exact image prompts.**
+The game draws every fighter and stage itself. If you add images, it uses them instead. **See [ANIMATIONS.md](ANIMATIONS.md) for the animation design and pose prompts, and [ART-PROMPTS.md](ART-PROMPTS.md) for stages.**
 
 ```
 assets/stages/conference.jpg|png    landscape 3:2, no fighters, no HUD
