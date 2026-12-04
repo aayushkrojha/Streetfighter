@@ -77,18 +77,28 @@ Required set: 8 new images × 8 characters = **64 images** (idle is done).
 | `sweep.png` *(optional)* | Crouched very low with one hand on the floor, front leg sweeping out straight along the floor to the right. |
 | `airkick.png` *(optional)* | Flying kick in mid-air: one leg extended diagonally down-forward to the right, other knee tucked. |
 
-### Characters (`[CHARACTER]` text), taken from the roster image
+### Characters (`[CHARACTER]` text), from the team's character design table
 
 | id | Name | `[CHARACTER]` |
 |---|---|---|
-| `c2` | Prashant-san | Young Indian man with messy spiky dark hair, fierce shouting expression, muscular arms, red polo shirt with a small logo, white ID card on a lanyard, black belt with a gold buckle, loose purple trousers, blue-and-white sneakers. |
-| `ballu` | Raval-San | Stocky, chubby middle-aged Indian man with short dark hair, black sunglasses, big grin, round belly, red-and-black checked flannel shirt with rolled sleeves, silver wristwatch, ID lanyard, dark grey-purple trousers, black shoes. |
-| `moped` | Milind-San | Tall Indian man with voluminous wavy brown hair and a friendly smile, light-blue button-up shirt with open collar, ID lanyard, brown belt, beige chinos, brown leather shoes. The tallest fighter. |
-| `shunutu` | Shantanu-San | Slim young Indian man with dark skin and short messy black hair, charcoal hoodie, silver headphones around the neck, ID lanyard, blue jeans, black-and-white sneakers. |
-| `ariib` | Aree-San | Indian man with a full dark beard and wavy dark hair, olive-green shirt with rolled sleeves, wristwatch, ID lanyard, dark brown trousers, brown shoes. |
-| `pivotrani` | Soumya-San | Short young Indian woman with long dark hair in a high ponytail, cheerful smile, light-blue denim jacket over a pink top, ID lanyard, dark blue jeans rolled at the ankle, pink sneakers. |
-| `aaoosh` | Aayush-San | Indian man with a short beard and swept-back dark hair, maroon shirt with rolled sleeves, ID lanyard, beige trousers, maroon-and-white sneakers. |
-| `iti` | Itishree-San | Short, chubby young Indian woman with hair in a neat bun, big happy smile, yellow kurti with white embroidery, ID lanyard, white salwar, brown flat sandals. |
+| `c2` | Prashant-san | Young Indian man, fair skin, medium height, medium build with a noticeable belly, spiky black hair, clean-shaven. Red polo shirt with the collar raised, dark purple trousers, blue-and-white sneakers, ID card on a lanyard. |
+| `ballu` | Raval-San | Middle-aged Indian man, brown skin, medium-short height, heavy/fat build with a round face, short black hair, black sunglasses. Red-and-black checked shirt, dark trousers, black shoes, heavy wristwatch, ID card on a lanyard. |
+| `moped` | Milind-San | Middle-aged Indian man, fair skin, moderately tall, normal build, voluminous dark hair, rounded face, clean-shaven. Light-blue button-down shirt (no blazer), beige trousers, brown formal shoes, ID card on a lanyard. |
+| `shunutu` | Shantanu-San | Young Indian man, dark complexion, medium height, slim, short black hair. Black hoodie, headphones around the neck, dark blue jeans, black-and-white sneakers, ID card on a lanyard. |
+| `ariib` | Areeb-San | Young Indian man, fair skin, medium height, normal build, full black hair, thick beard and moustache. Olive-green shirt with rolled sleeves, dark trousers, brown shoes, wristwatch, ID card on a lanyard. |
+| `pivotrani` | Soumya-San | Young Indian woman, wheatish skin, very short and slim, black hair in a ponytail. Pink top under a blue denim jacket, dark jeans, pink-and-white sneakers, ID card on a lanyard. |
+| `aaoosh` | Aayush-San | Young Indian man, wheatish skin, medium height, medium-slight build, short black hair, beard and moustache. Maroon collared shirt, beige trousers, maroon-and-white sneakers, ID card on a lanyard. |
+| `iti` | Itishree-San | Young Indian woman, wheatish skin, very short and chubby, black hair in a bun. Yellow embroidered kurti, cream salwar trousers, flat shoes, ID card on a lanyard. |
+
+## Faster: all 8 poses in one image (sprite sheet)
+
+Attach the character's `-idle.png` and the roster image, then paste this with their `[CHARACTER]` line at the end. Send the sheet to Claude, who splits it into the 8 named files.
+
+> Sprite sheet of the attached character for a 16-bit arcade fighting game. ONE character only (identical face, hair, body shape, clothes and colours to the attached sprite), drawn 8 times in a grid of 4 columns × 2 rows, every pose full body from head to shoes, side view facing RIGHT, same size in every cell, feet on the same baseline in each row, clear magenta space between poses so they don't touch.
+> Top row, left to right: 1) walking forward mid-stride, fists up; 2) jumping in the air with knees tucked to the chest; 3) crouching low with fists up; 4) straight punch with the arm fully extended to the right.
+> Bottom row, left to right: 5) high kick with the front leg fully extended to the right at waist height; 6) getting hit, recoiling backwards with eyes shut and arms flung out; 7) knocked out, lying flat on the back, eyes as X marks; 8) victory pose, one fist raised high, big grin.
+> Pixel art matching the attached roster image: crisp pixels, dark outlines, detailed shading. Solid flat pure magenta #FF00FF background everywhere, no floor, no shadows, no grid lines, no text, no labels. Landscape 3:2 image.
+> Character: [CHARACTER]
 
 ## Using optional frames
 
