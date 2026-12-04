@@ -352,7 +352,7 @@ function drawFigure(g, f, pose, t, px, py, dir, zoom, white) {
 /* ------------------------------------------------------------------ optional image assets */
 const ASSETS = {stages:{}, missing:[]};
 // Bump ASSET_V whenever art changes so browsers fetch the new images instead of cached ones.
-const ASSET_V = '202612050007';
+const ASSET_V = '202612041839b';
 function loadImg(src) {
  src += (src.includes('?') ? '&' : '?') + 'v=' + ASSET_V;
  return new Promise(res => {
