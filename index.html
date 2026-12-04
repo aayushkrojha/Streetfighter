@@ -357,41 +357,69 @@ function loadImg(src) {
   i.src = src;
  });
 }
+const POSE_FILES = ['idle', 'walk', 'jump', 'duck', 'punch', 'kick', 'hit', 'ko', 'win'];
+const SPRITE_HEIGHT_BOOST = 1.3; // image fighters are drawn ~half the screen tall, like the reference art
+function imgCanvas(img) {
+ const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+ const g = c.getContext('2d', {willReadFrequently:true}); g.drawImage(img, 0, 0); return [c, g];
+}
+function keyOut(c, g) {
+ // remove the flat magenta background (tolerant of AI-generated near-magenta) and soften the pink fringe
+ const id = g.getImageData(0, 0, c.width, c.height), d = id.data;
+ for (let i = 0; i < d.length; i += 4) {
+  const r = d[i], gg = d[i + 1], b = d[i + 2];
+  if (r > 150 && b > 150 && gg < 120 && Math.abs(r - b) < 90) d[i + 3] = 0;
+  else if (r > 120 && b > 120 && gg < r * .65 && gg < b * .65) { d[i + 3] = 110; d[i] = d[i + 2] = Math.min(255, gg + 50); }
+ }
+ g.putImageData(id, 0, 0);
+}
+function cropFrame(c, g, cx, cy, cw, ch) {
+ const cd = g.getImageData(cx, cy, cw, ch).data;
+ let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
+ for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (cd[(y * cw + x) * 4 + 3] > 120) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+ if (x1 < 0) return null;
+ const fw = x1 - x0 + 1, fh = y1 - y0 + 1, fc = document.createElement('canvas');
+ fc.width = fw; fc.height = fh; fc.getContext('2d').drawImage(c, cx + x0, cy + y0, fw, fh, 0, 0, fw, fh);
+ return {c:fc, w:fw, h:fh};
+}
+function warnTaint(e) { console.warn('Sprite art could not be processed (open the game via GitHub Pages / a web server, not file://):', e); }
 function processSheet(img) {
  try {
-  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
-  const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-  const id = g.getImageData(0, 0, c.width, c.height), d = id.data;
-  for (let i = 0; i < d.length; i += 4) {
-   const r = d[i], gg = d[i + 1], b = d[i + 2];
-   if (r > 170 && b > 170 && gg < 110) d[i + 3] = 0;
-   else if (r > 140 && b > 140 && gg < r * .6 && gg < b * .6) { d[i + 3] = 90; d[i] = d[i + 2] = gg + 40; }
-  }
-  g.putImageData(id, 0, 0);
+  const [c, g] = imgCanvas(img); keyOut(c, g);
   const cw = Math.floor(c.width / 3), ch = Math.floor(c.height / 3), frames = [];
-  for (let k = 0; k < 9; k++) {
-   const cx = (k % 3) * cw, cy = Math.floor(k / 3) * ch;
-   const cd = g.getImageData(cx, cy, cw, ch).data;
-   let x0 = cw, y0 = ch, x1 = -1, y1 = -1;
-   for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) if (cd[(y * cw + x) * 4 + 3] > 120) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-   if (x1 < 0) { frames.push(null); continue; }
-   const fw = x1 - x0 + 1, fh = y1 - y0 + 1, fc = document.createElement('canvas');
-   fc.width = fw; fc.height = fh; fc.getContext('2d').drawImage(c, cx + x0, cy + y0, fw, fh, 0, 0, fw, fh);
-   frames.push({c:fc, w:fw, h:fh});
-  }
-  if (!frames[0]) return null;
-  return frames;
- } catch (e) { console.warn('Sprite sheet could not be processed (open via GitHub Pages / a web server, not file://):', e); return null; }
+  for (let k = 0; k < 9; k++) frames.push(cropFrame(c, g, (k % 3) * cw, Math.floor(k / 3) * ch, cw, ch));
+  return frames[0] ? frames : null;
+ } catch (e) { warnTaint(e); return null; }
+}
+function processPose(img) {
+ try { const [c, g] = imgCanvas(img); keyOut(c, g); return cropFrame(c, g, 0, 0, c.width, c.height); }
+ catch (e) { warnTaint(e); return null; }
+}
+async function loadFighterArt(f) {
+ const base = 'assets/fighters/' + f.id + '/';
+ const sheet = await loadImg(base + 'sheet.png');
+ let frames = sheet ? processSheet(sheet) : null;
+ if (!frames) {
+  const imgs = await Promise.all(POSE_FILES.map(n => loadImg(base + n + '.png')));
+  if (imgs[0]) frames = imgs.map(i => i ? processPose(i) : null);
+  if (frames && !frames[0]) frames = null;
+ }
+ if (frames) {
+  // missing poses fall back to sensible neighbours
+  const fb = {1:0, 2:0, 3:0, 4:0, 5:4, 6:0, 7:6, 8:0};
+  for (let k = 1; k < 9; k++) if (!frames[k]) frames[k] = frames[fb[k]] || frames[0];
+  f.sprites = frames; f.H = Math.round(f.H * SPRITE_HEIGHT_BOOST);
+ } else ASSETS.missing.push(f.id + ' (sheet.png or idle.png...)');
 }
 async function loadAssets(progress) {
  const jobs = [];
  for (const f of FIGHTERS) {
-  jobs.push(loadImg('assets/fighters/' + f.id + '/sheet.png').then(img => { if (img) f.sprites = processSheet(img); else ASSETS.missing.push(f.id + '/sheet.png'); progress(); }));
+  jobs.push(loadFighterArt(f).then(progress));
   jobs.push(loadImg('assets/fighters/' + f.id + '/portrait.png').then(img => { if (img) f.portraitImg = img; else ASSETS.missing.push(f.id + '/portrait.png'); progress(); }));
  }
  for (const s of ['conference', 'pantry']) jobs.push(loadImg('assets/stages/' + s + '.png').then(img => { if (img) ASSETS.stages[s] = img; else ASSETS.missing.push('stages/' + s + '.png'); progress(); }));
  await Promise.all(jobs);
- if (ASSETS.missing.length) console.info('MAC Kombat: using built-in pixel art for', ASSETS.missing.length, 'missing files:', ASSETS.missing.join(', '));
+ if (ASSETS.missing.length) console.info('MAC Kombat: using built-in pixel art for', ASSETS.missing.length, 'missing items:', ASSETS.missing.join(', '));
 }
 
 function drawFighterSprite(f, pose, t, px, py, dir, white) {
@@ -404,8 +432,9 @@ function drawFighterSprite(f, pose, t, px, py, dir, white) {
   ctx.save(); ctx.translate(Math.round(px), Math.round(py + yOff));
   if (dir < 0) ctx.scale(-1, 1);
   if (white) ctx.filter = 'brightness(3)';
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(fr.c, -dw / 2, -dh, dw, dh);
-  ctx.restore();
+  ctx.restore(); ctx.imageSmoothingEnabled = false;
   if (f.giggly && (pose === 'idle' || pose === 'win') && (t % 50) < 20) TXT('hehe', px + dir * 14, py - f.H - 4, 5, '#ffd0e0', 'center', OL);
   return;
  }
@@ -421,7 +450,11 @@ function drawPortrait(f, x, y, size, dir) {
  if (f.portraitImg) {
   const im = f.portraitImg, sc = Math.max(size / im.width, size / im.height);
   ctx.save(); ctx.translate(x + size / 2, y + size / 2); if (dir < 0) ctx.scale(-1, 1);
-  ctx.drawImage(im, -im.width * sc / 2, -im.height * sc / 2, im.width * sc, im.height * sc); ctx.restore();
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(im, -im.width * sc / 2, -im.height * sc / 2, im.width * sc, im.height * sc); ctx.restore(); ctx.imageSmoothingEnabled = false;
+ } else if (f.sprites) {
+  const fr = f.sprites[0], cropH = fr.h * .34, sc = size / Math.min(fr.w, cropH * 1.1);
+  ctx.save(); ctx.translate(x + size / 2, y); if (dir < 0) ctx.scale(-1, 1);
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(fr.c, -fr.w * sc / 2, -2, fr.w * sc, fr.h * sc); ctx.restore(); ctx.imageSmoothingEnabled = false;
  } else {
   const z = size / 38 * (96 / f.H);
   drawFigure(ctx, f, 'idle', 0, x + size / 2 - dir * 1, y + size * .55 + 90 * (f.H / 96) * z, dir, z);
@@ -518,7 +551,9 @@ function drawStage(st, t) {
  const img = ASSETS.stages[st.key];
  if (img) {
   const sc = Math.max(W / img.width, H / img.height);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, (W - img.width * sc) / 2, (H - img.height * sc) / 2, img.width * sc, img.height * sc);
+  ctx.imageSmoothingEnabled = false;
   return;
  }
  ctx.drawImage(st.back, 0, 0, W, H);

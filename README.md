@@ -54,16 +54,19 @@ Stats come automatically from build and height: short fighters are quicker, big 
 
 ## Drop in generated art (optional)
 
-The game draws every fighter and stage itself. If you add images, it uses them instead:
+The game draws every fighter and stage itself. If you add images, it uses them instead. **See [ART-PROMPTS.md](ART-PROMPTS.md) for the exact image prompts.**
 
 ```
 assets/stages/conference.png        landscape 3:2, no fighters, no HUD
 assets/stages/pantry.png
-assets/fighters/<id>/sheet.png      3×3 grid on flat magenta #FF00FF, all facing right
+assets/fighters/<id>/idle.png       one pose per file, flat magenta #FF00FF background, facing right
+   walk.png jump.png duck.png punch.png kick.png hit.png ko.png win.png
 assets/fighters/<id>/portrait.png   square head-and-shoulders
 ```
 
-Sprite sheet order, row by row: idle, walk, jump / duck, punch, kick / hit, knocked out (lying), victory.
+Instead of separate pose files, you can provide one `sheet.png`: a 3×3 grid in this order, row by row: idle, walk, jump / duck, punch, kick / hit, knocked out (lying), victory.
+Only `idle.png` is required. Any missing poses reuse the closest one, and the portrait is cropped from the idle pose if none is given.
+Fighters with image art are drawn about 30% bigger, to match arcade proportions.
 The magenta background is removed automatically, and each pose is cropped and lined up at the feet.
 Any missing file simply falls back to the built-in art.
 Sprite sheets only work when the game is served over the web (GitHub Pages), not when the file is opened directly from your computer.
