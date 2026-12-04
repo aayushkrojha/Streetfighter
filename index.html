@@ -439,7 +439,7 @@ function frameKey(f, pose, F, tm) {
  const m = F.atk, st = F.st;
  switch (F.state) {
   case 'idle': return F.landT > 0 ? 'duck' : (t % 60 < 30 ? 'idle' : 'idle2');
-  case 'walk': { const c = t % 28; return c < 9 ? 'walk' : c < 14 ? 'idle' : c < 23 ? 'walk2' : 'idle'; }
+  case 'walk': { const c = t % 28; return c < 14 ? 'walk' : 'walk2'; }
   case 'jump': return F.vy < 0 ? 'jump' : 'fall';
   case 'air': return m && st >= m.s - 1 && st < m.s + m.a + 8 ? 'airkick' : (F.vy < 0 ? 'jump' : 'fall');
   case 'punch': return !m ? 'idle' : st < m.s ? 'punch_windup' : st < m.s + m.a + 5 ? 'punch' : st < m.s + m.a + m.r ? 'punch_windup' : 'idle';
@@ -485,7 +485,7 @@ function drawFighterSprite(f, pose, t, px, py, dir, white, F) {
   const sc = f.H / f.frames.idle.h, dw = fr.w * sc, dh = fr.h * sc;
   let rot = tf.rot || 0, sx = tf.sx || 1, sy = tf.sy || 1, ox = tf.ox || 0, oy = 0;
   if (key === 'idle' || key === 'idle2') { sy *= 1 + .01 * Math.sin(t * .08); if (f.giggly) ox += (t >> 2) % 2 ? .6 : -.6; }
-  if (tf.bob) { oy = -Math.abs(Math.sin(t * .22)) * 2.5; rot += Math.sin(t * .22) * .03; }
+  if (tf.bob || (F && F.state === 'walk')) { oy = -Math.abs(Math.sin(t * .22)) * 2.5; rot += Math.sin(t * .22) * .03; }
   if (tf.hop || key === 'win') { oy = -Math.abs(Math.sin(t * .14)) * 6; }
   if (key === 'ko' && tf.rot) oy = -dw * .45;
   ctx.save(); ctx.translate(Math.round(px), Math.round(py));

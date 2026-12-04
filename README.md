@@ -71,7 +71,7 @@ Fighters with image art are drawn about 40% bigger, to match arcade proportions.
 If a fighter has only `idle.png`, the other moves are posed from it automatically: leaning, crouching, a knocked-out fall, a victory hop, and cyan swooshes for punches and kicks. Adding real pose images makes them proper animations.
 When any stage images exist, only stages with images are used.
 
-**Current art:** the fighters were cut out of `reference/character-roster-preview.png` and the stages rebuilt from the two reference images (people and HUD removed with AI inpainting).
+**Current art:** all 8 fighters have the 8 action poses from the team's sprite sheets (`reference/sheets/`, split with `reference/sheets/split_sheets.py`). The walk pose is also used as the standing pose, so the style matches, and the roster cut-out is kept as `roster-idle.png` and used for portraits. Earlier art: the fighters were cut out of `reference/character-roster-preview.png` and the stages rebuilt from the two reference images (people and HUD removed with AI inpainting).
 The magenta background is removed automatically, and each pose is cropped and lined up at the feet.
 Any missing file simply falls back to the built-in art.
 Sprite sheets only work when the game is served over the web (GitHub Pages), not when the file is opened directly from your computer.
