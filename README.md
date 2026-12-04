@@ -57,8 +57,9 @@ Stats come automatically from build and height: short fighters are quicker, big 
 The game draws every fighter and stage itself. If you add images, it uses them instead. **See [ART-PROMPTS.md](ART-PROMPTS.md) for the exact image prompts.**
 
 ```
-assets/stages/conference.png        landscape 3:2, no fighters, no HUD
-assets/stages/pantry.png
+assets/stages/conference.jpg|png    landscape 3:2, no fighters, no HUD
+assets/stages/pantry.jpg|png        (chai corner)
+assets/stages/office.jpg|png        (open office)
 assets/fighters/<id>/idle.png       one pose per file, flat magenta #FF00FF background, facing right
    walk.png jump.png duck.png punch.png kick.png hit.png ko.png win.png
 assets/fighters/<id>/portrait.png   square head-and-shoulders
@@ -66,7 +67,11 @@ assets/fighters/<id>/portrait.png   square head-and-shoulders
 
 Instead of separate pose files, you can provide one `sheet.png`: a 3×3 grid in this order, row by row: idle, walk, jump / duck, punch, kick / hit, knocked out (lying), victory.
 Only `idle.png` is required. Any missing poses reuse the closest one, and the portrait is cropped from the idle pose if none is given.
-Fighters with image art are drawn about 30% bigger, to match arcade proportions.
+Fighters with image art are drawn about 40% bigger, to match arcade proportions.
+If a fighter has only `idle.png`, the other moves are posed from it automatically: leaning, crouching, a knocked-out fall, a victory hop, and cyan swooshes for punches and kicks. Adding real pose images makes them proper animations.
+When any stage images exist, only stages with images are used.
+
+**Current art:** the fighters were cut out of `reference/character-roster-preview.png` and the stages rebuilt from the two reference images (people and HUD removed with AI inpainting).
 The magenta background is removed automatically, and each pose is cropped and lined up at the feet.
 Any missing file simply falls back to the built-in art.
 Sprite sheets only work when the game is served over the web (GitHub Pages), not when the file is opened directly from your computer.
