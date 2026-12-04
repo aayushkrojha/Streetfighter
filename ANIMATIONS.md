@@ -1,6 +1,6 @@
 # MAC Kombat — animation design
 
-Approved 4 Dec 2026. The game uses **9 required pose images per character** and holds each image for the frame counts below (60 fps). Optional extra frames make motion smoother. Each one is used automatically once it's listed in `assets/manifest.json` (see the bottom of this file).
+Approved 4 Dec 2026. The game uses **9 required pose images per character** and holds each image for the frame counts below (60 fps). Optional extra frames make motion smoother. Each one is used automatically once it's listed in `assets/manifest.json` (see the bottom of this file). For ready-to-paste sprite-sheet prompts for every character, see [SPRITE-SHEET-PROMPTS.md](SPRITE-SHEET-PROMPTS.md).
 
 ## Moves and timing
 
@@ -81,14 +81,14 @@ Required set: 8 new images × 8 characters = **64 images** (idle is done).
 
 | id | Name | `[CHARACTER]` |
 |---|---|---|
-| `c2` | Prashant-san | Young Indian man, fair skin, medium height, medium build with a noticeable belly, spiky black hair, clean-shaven. Red polo shirt with the collar raised, dark purple trousers, blue-and-white sneakers, ID card on a lanyard. |
-| `ballu` | Raval-San | Middle-aged Indian man, brown skin, medium-short height, heavy/fat build with a round face, short black hair, black sunglasses. Red-and-black checked shirt, dark trousers, black shoes, heavy wristwatch, ID card on a lanyard. |
-| `moped` | Milind-San | Middle-aged Indian man, fair skin, moderately tall, normal build, voluminous dark hair, rounded face, clean-shaven. Light-blue button-down shirt (no blazer), beige trousers, brown formal shoes, ID card on a lanyard. |
-| `shunutu` | Shantanu-San | Young Indian man, dark complexion, medium height, slim, short black hair. Black hoodie, headphones around the neck, dark blue jeans, black-and-white sneakers, ID card on a lanyard. |
-| `ariib` | Areeb-San | Young Indian man, fair skin, medium height, normal build, full black hair, thick beard and moustache. Olive-green shirt with rolled sleeves, dark trousers, brown shoes, wristwatch, ID card on a lanyard. |
-| `pivotrani` | Soumya-San | Young Indian woman, wheatish skin, very short and slim, black hair in a ponytail. Pink top under a blue denim jacket, dark jeans, pink-and-white sneakers, ID card on a lanyard. |
-| `aaoosh` | Aayush-San | Young Indian man, wheatish skin, medium height, medium-slight build, short black hair, beard and moustache. Maroon collared shirt, beige trousers, maroon-and-white sneakers, ID card on a lanyard. |
-| `iti` | Itishree-San | Young Indian woman, wheatish skin, very short and chubby, black hair in a bun. Yellow embroidered kurti, cream salwar trousers, flat shoes, ID card on a lanyard. |
+| `prashant` | Prashant-san | Young Indian man, fair skin, medium height, medium build with a noticeable belly, spiky black hair, clean-shaven. Red polo shirt with the collar raised, dark purple trousers, blue-and-white sneakers, ID card on a lanyard. |
+| `raval` | Raval-San | Middle-aged Indian man, brown skin, medium-short height, heavy/fat build with a round face, short black hair, black sunglasses. Red-and-black checked shirt, dark trousers, black shoes, heavy wristwatch, ID card on a lanyard. |
+| `milind` | Milind-San | Middle-aged Indian man, fair skin, moderately tall, normal build, voluminous dark hair, rounded face, clean-shaven. Light-blue button-down shirt (no blazer), beige trousers, brown formal shoes, ID card on a lanyard. |
+| `shantanu` | Shantanu-San | Young Indian man, dark complexion, medium height, slim, short black hair. Black hoodie, headphones around the neck, dark blue jeans, black-and-white sneakers, ID card on a lanyard. |
+| `areeb` | Areeb-San | Young Indian man, fair skin, medium height, normal build, full black hair, thick beard and moustache. Olive-green shirt with rolled sleeves, dark trousers, brown shoes, wristwatch, ID card on a lanyard. |
+| `soumya` | Soumya-San | Young Indian woman, wheatish skin, very short and slim, black hair in a ponytail. Pink top under a blue denim jacket, dark jeans, pink-and-white sneakers, ID card on a lanyard. |
+| `aayush` | Aayush-San | Young Indian man, wheatish skin, medium height, medium-slight build, short black hair, beard and moustache. Maroon collared shirt, beige trousers, maroon-and-white sneakers, ID card on a lanyard. |
+| `itishree` | Itishree-San | Young Indian woman, wheatish skin, very short and chubby, black hair in a bun. Yellow embroidered kurti, cream salwar trousers, flat shoes, ID card on a lanyard. |
 
 ## Faster: all 8 poses in one image (sprite sheet)
 
@@ -105,7 +105,7 @@ Attach the character's `-idle.png` and the roster image, then paste this with th
 After uploading any optional images, list them in `assets/manifest.json`:
 
 ```json
-{ "fighters": { "c2": ["idle2", "punch_windup", "kick_chamber"] } }
+{ "fighters": { "prashant": ["idle2", "punch_windup", "kick_chamber"] } }
 ```
 
 Required poses don't need to be listed.

@@ -79,28 +79,28 @@ html,body{margin:0;height:100%;background:#0d0e14;overflow:hidden;touch-action:n
    Art drop-in: assets/fighters/<id>/sheet.png and portrait.png
    ------------------------------------------------------------------ */
 const ROSTER = [
- {id:'c2', name:'Prashant-san', gender:'male', build:'chubby', height:'medium', skin:'fair', age:'young',
+ {id:'prashant', name:'Prashant-san', gender:'male', build:'chubby', height:'medium', skin:'fair', age:'young',
   hair:'spiky', top:'#d23b3b', topD:'#9a2424', topL:'#ff6a5a', pants:'#4a2f6e', shoe:'#f2f2f2',
   extras:['collar'], taunt:'Collar up. Ego up.'},
- {id:'ballu', name:'Raval-San', gender:'male', build:'fat', height:'short', skin:'brown', age:'middle',
+ {id:'raval', name:'Raval-San', gender:'male', build:'fat', height:'short', skin:'brown', age:'middle',
   hair:'short', top:'#b02a2a', topD:'#1a1a1a', topL:'#e05050', pants:'#2e2a3a', shoe:'#1a1a1a',
   extras:['shades','checks','watch','roundface'], taunt:'Shades on. Lights out.'},
- {id:'moped', name:'Milind-San', gender:'male', build:'medium', height:'tall', skin:'fair', age:'middle',
+ {id:'milind', name:'Milind-San', gender:'male', build:'medium', height:'tall', skin:'fair', age:'middle',
   hair:'volume', top:'#a9c8ee', topD:'#7a9cc8', topL:'#d6e6fa', pants:'#d6c49a', shoe:'#6a3a1a',
   longSleeve:true, extras:['roundface'], taunt:'Not one hair out of place.'},
- {id:'shunutu', name:'Shantanu-San', gender:'male', build:'slim', height:'medium', skin:'dark', age:'young',
+ {id:'shantanu', name:'Shantanu-San', gender:'male', build:'slim', height:'medium', skin:'dark', age:'young',
   hair:'short', top:'#1e1e24', topD:'#101014', topL:'#3a3a44', pants:'#24346a', shoe:'#e8e8e8',
   longSleeve:true, extras:['hoodie','headphones'], taunt:'Too fast for your calendar invite.'},
- {id:'ariib', name:'Areeb-San', gender:'male', build:'medium', height:'medium', skin:'fair', age:'young',
+ {id:'areeb', name:'Areeb-San', gender:'male', build:'medium', height:'medium', skin:'fair', age:'young',
   hair:'short', top:'#6b7a3a', topD:'#4a5526', topL:'#8f9f5a', pants:'#3a2e26', shoe:'#6a3a1a',
   extras:['beard','moustache','watch'], taunt:'Synced. Shipped. Smashed.'},
- {id:'pivotrani', name:'Soumya-San', gender:'female', build:'slim', height:'veryshort', skin:'wheatish', age:'young',
+ {id:'soumya', name:'Soumya-San', gender:'female', build:'slim', height:'veryshort', skin:'wheatish', age:'young',
   hair:'pony', top:'#f07aa8', topD:'#c04a78', topL:'#ffb0cc', pants:'#24305a', shoe:'#f7a8c8',
   extras:['jacket','giggly'], taunt:'Hehe... let\'s pivot!'},
- {id:'aaoosh', name:'Aayush-San', gender:'male', build:'medium', height:'medium', skin:'wheatish', age:'young',
+ {id:'aayush', name:'Aayush-San', gender:'male', build:'medium', height:'medium', skin:'wheatish', age:'young',
   hair:'short', top:'#7a1f2f', topD:'#561420', topL:'#a8364a', pants:'#d6c49a', shoe:'#a8364a',
   extras:['beard','moustache'], taunt:'Let\'s take this offline.'},
- {id:'iti', name:'Itishree-San', gender:'female', build:'chubby', height:'veryshort', skin:'wheatish', age:'young',
+ {id:'itishree', name:'Itishree-San', gender:'female', build:'chubby', height:'veryshort', skin:'wheatish', age:'young',
   hair:'bun', top:'#f2c12e', topD:'#c0921a', topL:'#ffe27a', pants:'#efe6cc', shoe:'#8a5a30',
   extras:['kurti','giggly'], taunt:'Hihi... oops, my bad!'}
 ];
@@ -357,7 +357,7 @@ function loadImg(src) {
  });
 }
 /* Animation plan (see ANIMATIONS.md). Required poses are always looked for; optional ones only
-   when listed in assets/manifest.json, e.g. {"fighters":{"c2":["idle2","punch_windup"]}} */
+   when listed in assets/manifest.json, e.g. {"fighters":{"prashant":["idle2","punch_windup"]}} */
 const REQUIRED_POSES = ['idle', 'walk', 'jump', 'duck', 'punch', 'kick', 'hit', 'ko', 'win'];
 const OPTIONAL_POSES = ['idle2', 'walk2', 'fall', 'punch_windup', 'kick_chamber', 'lowpunch', 'sweep', 'airkick'];
 const POSE_FALLBACK = {idle2:'idle', walk2:'walk', fall:'jump', punch_windup:'idle', kick_chamber:'idle', lowpunch:'duck', sweep:'duck',
